@@ -3,7 +3,6 @@ import { View, CollectionView } from 'backbone.marionette';
 import { radio } from 'app/radio';
 import HoneySens from 'app/app';
 import EventsTimelineView from 'app/modules/dashboard/views/EventsTimeline';
-import ClassificationBreakdownView from 'app/modules/dashboard/views/ClassificationBreakdown';
 import SummaryView from 'app/modules/dashboard/views/Summary';
 import DashboardTpl from 'app/modules/dashboard/templates/Dashboard.tpl';
 import $ from 'jquery';
@@ -47,7 +46,6 @@ const Dashboard = View.extend({
     },
     regions: {
         eventsTimeline: 'div.eventsTimeline',
-        classificationBreakdown: 'div.classificationBreakdown',
         summary: 'div.summary'
     },
     initialize: function() {
@@ -67,7 +65,6 @@ const Dashboard = View.extend({
         divisionDropdownView.render();
         this.$el.find('input.yearFilter').val(this.model.get('year'));
         this.getRegion('eventsTimeline').show(new EventsTimelineView({model: this.model}));
-        this.getRegion('classificationBreakdown').show(new ClassificationBreakdownView({model: this.model}));
         this.getRegion('summary').show(new SummaryView({model: this.model}));
         this.listenTo(this.model, 'change', function() {
             this.$el.find('input.yearFilter').val(this.model.get('year'));

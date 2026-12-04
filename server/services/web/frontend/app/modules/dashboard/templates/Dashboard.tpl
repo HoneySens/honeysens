@@ -30,6 +30,5 @@
 </div>
 <div class="row"><div class="eventsTimeline col-sm-12"></div></div>
 <div class="row">
-    <div class="classificationBreakdown col-sm-5"></div>
-    <div class="summary col-sm-7"></div>
+    <div class="summary col-sm-12"></div>
 </div>
