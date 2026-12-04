@@ -7,8 +7,45 @@ use HoneySens\app\models\entities\User;
 
 class StatsService extends Service {
 
+    public function getTimeline(User $user, string $groupBy, ?int $divisionID = null, ?int $year = null, ?int $month = null): array
+    {
+        $timelineQB = $this->em->createQueryBuilder();
+        if ($month !== null) {
+            // Month specified, show single days
+            $timelineQB->select(array('COUNT(e) AS events', "e.{$groupBy} AS {$groupBy}", 'DAY(e.timestamp) AS tick'))
+                ->from('HoneySens\app\models\entities\Event', 'e')
+                ->join('e.sensor', 's')
+                ->join('s.division', 'd')
+                ->groupBy($groupBy, 'tick')
+                ->orderBy('tick', 'ASC')
+                ->andWhere($timelineQB->expr()->eq('MONTH(e.timestamp)', ':month'))
+                ->andWhere($timelineQB->expr()->eq('YEAR(e.timestamp)', ':year'))
+                ->setParameter('month', $month)
+                ->setParameter('year', $year);
+        } else {
+            // No month specified - show a whole year
+            $timelineQB->select(array('COUNT(e) AS events', "e.{$groupBy} AS {$groupBy}", 'MONTH(e.timestamp) AS tick'))
+                ->from('HoneySens\app\models\entities\Event', 'e')
+                ->join('e.sensor', 's')
+                ->join('s.division', 'd')
+                ->groupBy($groupBy, 'tick')
+                ->orderBy('tick', 'ASC')
+                ->andWhere($timelineQB->expr()->eq('YEAR(e.timestamp)', ':year'))
+                ->setParameter('year', $year);
+        }
+        if ($user->role !== UserRole::ADMIN) {
+            $timelineQB->andWhere(':userid MEMBER OF d.users')
+                ->setParameter('userid', $user->getId());
+        }
+        if ($divisionID !== null) {
+            $timelineQB->andWhere($timelineQB->expr()->eq('d.id', ':division'))
+                ->setParameter('division', $divisionID);
+        }
+        return $timelineQB->getQuery()->getResult();
+    }
+
     /**
-     * Returns an event timeline, a classification type breakdown,
+     * Returns an event timeline and a classification breakdown,
      * which are both filterable by month year and division. In addition,
      * returns total event counts for the current user (unfiltered).
      *
@@ -21,41 +58,9 @@ class StatsService extends Service {
         // Default to current year
         $year = $year ?? date('Y');
 
-        // Event timeline
-        $timelineQB = $this->em->createQueryBuilder();
-        if ($month !== null) {
-            // Month specified, show single days
-            $timelineQB->select(array('COUNT(e) AS events', 'DAY(e.timestamp) AS tick'))
-                ->from('HoneySens\app\models\entities\Event', 'e')
-                ->join('e.sensor', 's')
-                ->join('s.division', 'd')
-                ->groupBy('tick')
-                ->orderBy('tick', 'ASC')
-                ->andWhere($timelineQB->expr()->eq('MONTH(e.timestamp)', ':month'))
-                ->andWhere($timelineQB->expr()->eq('YEAR(e.timestamp)', ':year'))
-                ->setParameter('month', $month)
-                ->setParameter('year', $year);
-        } else {
-            // No month specified - show a whole year
-            $timelineQB->select(array('COUNT(e) AS events', 'MONTH(e.timestamp) AS tick'))
-                ->from('HoneySens\app\models\entities\Event', 'e')
-                ->join('e.sensor', 's')
-                ->join('s.division', 'd')
-                ->groupBy('tick')
-                ->orderBy('tick', 'ASC')
-                ->andWhere($timelineQB->expr()->eq('YEAR(e.timestamp)', ':year'))
-                ->setParameter('year', $year);
-
-        }
-        if($user->role !== UserRole::ADMIN) {
-            $timelineQB->andWhere(':userid MEMBER OF d.users')
-                ->setParameter('userid', $user->getId());
-        }
-        if($divisionID !== null) {
-            $timelineQB->andWhere($timelineQB->expr()->eq('d.id', ':division'))
-                ->setParameter('division', $divisionID);
-        }
-        $eventsTimeline = $timelineQB->getQuery()->getResult();
+        // Event timelines
+        $eventsByClassificationTimeline = $this->getTimeline($user, 'classification', $divisionID, $year, $month);
+        $eventsByStatusTimeline = $this->getTimeline($user, 'status', $divisionID, $year, $month);
 
         // Classification breakdown
         $classificationQB = $this->em->createQueryBuilder();
@@ -64,7 +69,7 @@ class StatsService extends Service {
             ->join('e.sensor', 's')
             ->join('s.division', 'd')
             ->groupBy('classification')
-            ->andWhere($timelineQB->expr()->eq('YEAR(e.timestamp)', ':year'))
+            ->andWhere($classificationQB->expr()->eq('YEAR(e.timestamp)', ':year'))
             ->setParameter('year', $year);
         if ($month !== null) {
             $classificationQB->andWhere($classificationQB->expr()->eq('MONTH(e.timestamp)', ':month'))
@@ -128,7 +133,8 @@ class StatsService extends Service {
             'year' => $year,
             'month' => $month,
             'division' => $divisionID,
-            'events_timeline' => $eventsTimeline,
+            'events_by_classification' => $eventsByClassificationTimeline,
+            'events_by_status' => $eventsByStatusTimeline,
             'classification' => $classificationBreakdown
         );
     }

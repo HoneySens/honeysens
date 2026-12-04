@@ -1,7 +1,7 @@
 import i18n from 'app/common/i18n';
 import { View } from 'backbone.marionette';
 import ClassificationBreakdownTpl from 'app/modules/dashboard/templates/ClassificationBreakdown.tpl';
-import 'chart.js';
+import Chart from 'chart.js/auto';
 import _ from 'underscore';
 
 // Calculates the pie chart dataset from model data
@@ -54,12 +54,14 @@ const ClassificationBreakdownView = View.extend({
                 }]
             },
             options: {
-                legend: {
-                    display: false
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'left'
+                    }
                 }
             }
         });
-        view.$el.find('#classificationBreakdownLegend').html(view.pieChart.generateLegend());
     }
 });
 

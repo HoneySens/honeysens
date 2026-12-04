@@ -1,37 +1,42 @@
 import i18n from 'app/common/i18n';
 import { View } from 'backbone.marionette';
+import { EventClassification, EventStatus } from 'app/models';
 import EventsTimelineTpl from 'app/modules/dashboard/templates/EventsTimeline.tpl';
-import 'chart.js';
+import Chart from 'chart.js/auto';
+import { getRelativePosition } from 'chart.js/helpers';
 import _ from 'underscore';
 
 // Calculates the timeline dataset from model data
 function getDataset(model) {
     var dataset = [],
-        ticks = 0,
-        eventsPerTick = _.unzip(_.map(model.get('events_timeline'), function(d) {return [parseInt(d.events), parseInt(d.tick)]})),
-        tickDict = {};
-
-    if(model.get('month')) {
-        ticks = (new Date(model.get('year'), model.get('month'), 0)).getDate();
-        for(var i=1;i<=ticks;i++) {
-            tickDict[i] = i;
-        }
-    } else {
-        ticks = 12;
+        isMonthView = model.get('month'),
+        ticks = isMonthView ? (new Date(model.get('year'), model.get('month'), 0)).getDate() : 12,
         tickDict = {
             1: i18n.t('january'), 2: i18n.t('february'), 3: i18n.t('march'), 4: i18n.t('april'), 5: i18n.t('may'),
             6: i18n.t('june'), 7: i18n.t('july'), 8: i18n.t('august'), 9: i18n.t('september'), 10: i18n.t('october'),
             11: i18n.t('november'), 12: i18n.t('december')};
+
+    // Prepare empty dataset with all required labels
+    for(var i=1;i<=ticks;i++) {
+        dataset.push({
+            name: isMonthView ? i : tickDict[i],
+            'classification_2': 0,  // connection attempts
+            'classification_3': 0,  // honeypots
+            'classification_4': 0,  // scans
+            'status_0': 0,  // unedited
+            'status_1': 0,  // busy
+            'status_2': 0,  // resolved
+            'status_3': 0,  // ignored
+        });
     }
 
-    for(var i=1;i<=ticks;i++) {
-        if(_.contains(eventsPerTick[1], i)) {
-            var index = _.indexOf(eventsPerTick[1], i);
-            dataset.push({'name': tickDict[i], 'events': eventsPerTick[0][index]});
-        } else {
-            dataset.push({'name': tickDict[i], 'events': 0});
-        }
-    }
+    // Fill in data
+    model.get('events_by_classification').forEach(function(e) {
+        dataset[e.tick - 1][`classification_${e.classification}`] = e.events;
+    });
+    model.get('events_by_status').forEach(function(e) {
+        dataset[e.tick - 1][`status_${e.status}`] = e.events;
+    });
     return dataset;
 }
 
@@ -43,7 +48,13 @@ const EventsTimelineView = View.extend({
         this.listenTo(this.model, 'change', function() {
             if(!this.timeline) return;
             var dataset = getDataset(this.model);
-            this.timeline.data.datasets[0].data = _.pluck(dataset, 'events');
+            this.timeline.data.datasets[0].data = _.pluck(dataset, `classification_${EventClassification.LOW_HP}`);
+            this.timeline.data.datasets[1].data = _.pluck(dataset, `classification_${EventClassification.PORTSCAN}`);
+            this.timeline.data.datasets[2].data = _.pluck(dataset, `classification_${EventClassification.CONN_ATTEMPT}`);
+            this.timeline.data.datasets[3].data = _.pluck(dataset, `status_${EventStatus.UNEDITED}`);
+            this.timeline.data.datasets[4].data = _.pluck(dataset, `status_${EventStatus.BUSY}`);
+            this.timeline.data.datasets[5].data = _.pluck(dataset, `status_${EventStatus.RESOLVED}`);
+            this.timeline.data.datasets[6].data = _.pluck(dataset, `status_${EventStatus.IGNORED}`);
             this.timeline.data.labels = _.pluck(dataset, 'name');
             this.timeline.update();
         });
@@ -58,21 +69,112 @@ const EventsTimelineView = View.extend({
             data: {
                 labels: _.pluck(dataset, 'name'),
                 datasets: [{
-                    label: i18n.t('events'),
-                    data: _.pluck(dataset, 'events'),
-                    backgroundColor: '#d9230f'
+                    label: i18n.t('eventClassificationHoneypot'),
+                    data: _.pluck(dataset, `classification_${EventClassification.LOW_HP}`),
+                    backgroundColor: '#f2dede',
+                    borderColor: '#b74848',
+                    stack: 'events_by_classification'
+                }, {
+                    label: i18n.t('eventClassificationScan'),
+                    data: _.pluck(dataset, `classification_${EventClassification.PORTSCAN}`),
+                    backgroundColor: '#fcf8e3',
+                    borderColor: '#8a760f',
+                    stack: 'events_by_classification'
+                }, {
+                    label: i18n.t('eventClassificationConnectionAttempt'),
+                    data: _.pluck(dataset, `classification_${EventClassification.CONN_ATTEMPT}`),
+                    backgroundColor: '#eee',
+                    borderColor: '#808080',
+                    stack: 'events_by_classification'
+                }, {
+                    label: i18n.t('events:eventStatusUnedited'),
+                    data: _.pluck(dataset, `status_${EventStatus.UNEDITED}`),
+                    backgroundColor: '#f5c59f',
+                    borderColor: '#b95e13',
+                    stack: 'events_by_status'
+                }, {
+                    label: i18n.t('events:eventStatusBusy'),
+                    data: _.pluck(dataset, `status_${EventStatus.BUSY}`),
+                    backgroundColor: '#e5b3ce',
+                    borderColor: '#511c39',
+                    stack: 'events_by_status'
+                }, {
+                    label: i18n.t('events:eventStatusResolved'),
+                    data: _.pluck(dataset, `status_${EventStatus.RESOLVED}`),
+                    backgroundColor: '#b1e7b9',
+                    borderColor: '#2c8d3a',
+                    stack: 'events_by_status'
+                }, {
+                    label: i18n.t('events:eventStatusIgnored'),
+                    data: _.pluck(dataset, `status_${EventStatus.IGNORED}`),
+                    backgroundColor: '#d9edf7',
+                    borderColor: '#2d6987',
+                    stack: 'events_by_status'
+
                 }]
             },
             options: {
-                scales: {
-                    yAxes: [{
-                        ticks: {
-                            beginAtZero: true
-                        }
-                    }]
+                onClick: function(e, elements, chart) {
+                    var clickedXIndex = chart.scales.x.getValueForPixel(getRelativePosition(e, chart).x),
+                        tickHasData = _.max(_.map(_.pluck(chart.data.datasets, 'data'), function (d) {
+                            return d[clickedXIndex];
+                        })) > 0;
+                    // Ignore clicks on empty ticks
+                    if (elements.length === 0 && !tickHasData) return;
+                    var model = view.model,
+                        isMonthView = model.get('month') !== null,
+                        isClickOnBar = elements.length > 0,
+                        indexToClassification = {0: 3, 1: 4, 2: 2},
+                        indexToStatus = {3: 0, 4: 1, 5: 2, 6: 3},
+                        bar = elements[0],
+                        monthStart = isMonthView ? model.get('month') - 1 : clickedXIndex,
+                        monthEnd = isMonthView ? model.get('month') - 1 : monthStart + 1,
+                        dayStart = isMonthView ? clickedXIndex + 1 : 1,
+                        dayEnd = isMonthView ? dayStart + 1 : 0,
+                        year = Number(model.get('year')),
+                        division = model.get('division') ? `division/${model.get('division')}/` : '',
+                        classification = '',
+                        status = '';
+                    if(isClickOnBar) {
+                        monthStart = isMonthView ? model.get('month') - 1 : bar.index;
+                        monthEnd = isMonthView ? model.get('month') - 1 : monthStart + 1;
+                        dayStart = isMonthView ? bar.index + 1 : 1;
+                        dayEnd = isMonthView ? dayStart + 1 : 0;
+                        classification = bar.datasetIndex <= 2 ? `classification/${indexToClassification[bar.datasetIndex]}/` : '';
+                        status = bar.datasetIndex > 2 ? `status/${indexToStatus[bar.datasetIndex]}/` : '';
+                    }
+                    var rangeStart = new Date(year, monthStart, dayStart).getTime() / 1000,
+                        rangeEnd = new Date(year, monthEnd, dayEnd).getTime() / 1000;
+                    window.location.href = `/#events/live/${classification}${status}${division}from/${rangeStart}/to/${rangeEnd}`;
                 },
-                legend: {
-                    display: false
+                onHover: function(e, elements, chart) {
+                    // Fast path while hovering over a bar
+                    if(elements.length > 0) {
+                        $timeline.css('cursor', 'pointer');
+                        return;
+                    }
+                    // Draw a pointer while hovering over a bar's background, show the default cursor for empty columns
+                    var hoveredXIndex = chart.scales.x.getValueForPixel(getRelativePosition(e, chart).x),
+                        tickHasData = _.max(_.map(_.pluck(chart.data.datasets, 'data'), function(d) {
+                        return d[hoveredXIndex];
+                    })) > 0;
+                    $timeline.css('cursor', tickHasData ? 'pointer' : 'default');
+                },
+                elements: {
+                    bar: {
+                        borderWidth: 2
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        stacked: true
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: true
+                    }
                 }
             }
         });
