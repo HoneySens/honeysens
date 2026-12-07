@@ -89,14 +89,14 @@ const EventsTimelineView = View.extend({
                 }, {
                     label: i18n.t('events:eventStatusUnedited'),
                     data: _.pluck(dataset, `status_${EventStatus.UNEDITED}`),
-                    backgroundColor: '#f5c59f',
-                    borderColor: '#b95e13',
+                    backgroundColor: '#f59393',
+                    borderColor: '#ab1010',
                     stack: 'events_by_status'
                 }, {
                     label: i18n.t('events:eventStatusBusy'),
                     data: _.pluck(dataset, `status_${EventStatus.BUSY}`),
-                    backgroundColor: '#e5b3ce',
-                    borderColor: '#511c39',
+                    backgroundColor: '#ffcb8c',
+                    borderColor: '#ae6000',
                     stack: 'events_by_status'
                 }, {
                     label: i18n.t('events:eventStatusResolved'),
@@ -108,7 +108,7 @@ const EventsTimelineView = View.extend({
                     label: i18n.t('events:eventStatusIgnored'),
                     data: _.pluck(dataset, `status_${EventStatus.IGNORED}`),
                     backgroundColor: '#d9edf7',
-                    borderColor: '#2d6987',
+                    borderColor: '#3a87ad',
                     stack: 'events_by_status'
 
                 }]
@@ -162,7 +162,7 @@ const EventsTimelineView = View.extend({
                 },
                 elements: {
                     bar: {
-                        borderWidth: 2
+                        borderWidth: 1
                     }
                 },
                 scales: {

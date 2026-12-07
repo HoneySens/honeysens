@@ -151,6 +151,8 @@ div.revisions table thead th:nth-child(5) {width: 10%}
 /* Rotated table headers */
 table.table th.rotated {white-space: nowrap; border: none; width: 20px}
 table.table th.rotated div {transform: rotate(315deg) translate(7px, 0px); width: 20px}
+/* Prioritize specific row bg colors over cell bg colors */
+.table > tbody > tr.info > td {background-color: #d9edf7 !important}
 
 /* Buttons within panel headings need to be very small to fit */
 div.panel-heading button.btn-xs {font-size: 10px; text-transform: uppercase}

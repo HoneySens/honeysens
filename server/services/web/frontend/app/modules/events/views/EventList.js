@@ -141,6 +141,17 @@ const EventList = View.extend({
             sortType: 'toggle',
             cell: Backgrid.Cell.extend({
                 render: function() {
+                    // Calculate td classification (for color indication)
+                    var className = '';
+                    switch(this.model.get('classification')) {
+                        case EventClassification.LOW_HP:
+                            className = 'danger';
+                            break;
+                        case EventClassification.PORTSCAN:
+                            className = 'warning';
+                            break;
+                    }
+                    this.$el.addClass(className);
                     this.$el.html(EventTemplateHelpers.showClassification(this.model.get('classification')));
                     return this;
                 }
@@ -257,25 +268,6 @@ const EventList = View.extend({
                         $itemView.removeClass('info');
                         HoneySens.data.models.new_events.remove(newModelId);
                     }, 1000);
-                }
-                // Render row color depending on event classification
-                switch(this.model.get('classification')) {
-                    case EventClassification.LOW_HP:
-                        if(this.$el.hasClass('info')) {
-                            let $itemView = this.$el;
-                            setTimeout(function() {
-                                $itemView.addClass('danger');
-                            }, 1000);
-                        } else this.$el.addClass('danger');
-                        break;
-                    case EventClassification.PORTSCAN:
-                        if(this.$el.hasClass('info')) {
-                            var $itemView = this.$el;
-                            setTimeout(function() {
-                                $itemView.addClass('warning');
-                            }, 1000);
-                        } else this.$el.addClass('warning');
-                        break;
                 }
                 return this;
             }
