@@ -45,7 +45,7 @@ const EventsTimelineView = View.extend({
     templateContext: {...i18n},
     className: 'panel panel-primary',
     onRender: function() {
-        this.listenTo(this.model, 'change', function() {
+        this.listenTo(this.model, 'sync', function() {
             if(!this.timeline) return;
             var dataset = getDataset(this.model);
             this.timeline.data.datasets[0].data = _.pluck(dataset, `classification_${EventClassification.LOW_HP}`);
@@ -145,7 +145,7 @@ const EventsTimelineView = View.extend({
                     }
                     var rangeStart = new Date(year, monthStart, dayStart).getTime() / 1000,
                         rangeEnd = new Date(year, monthEnd, dayEnd).getTime() / 1000;
-                    window.location.href = `/#events/live/${classification}${status}${division}from/${rangeStart}/to/${rangeEnd}`;
+                    window.location.href = `/#events/live/${division}${classification}${status}from/${rangeStart}/to/${rangeEnd}`;
                 },
                 onHover: function(e, elements, chart) {
                     // Fast path while hovering over a bar
