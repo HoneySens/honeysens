@@ -42,6 +42,7 @@ export function createRoutingModule(module) {
 
     for (const [route, routeName] of Object.entries(module.routesList)) {
         module.router.route(route, routeName, function() {
+            console.log(HoneySens.data.session.user.get('role'), module.name);
             // Not logged-in users are only permitted to access the setup page (for the initial setup)
             if (HoneySens.data.session.user.get('role') === UserRole.GUEST && module.name !== 'setup') return;
             // Prevent the module start of any other module if the setup is running

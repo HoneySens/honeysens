@@ -379,21 +379,6 @@ export const Divisions = Backbone.Collection.extend({
     }
 });
 
-export const User = Backbone.Model.extend({
-    defaults: {
-        'name': '',
-        'domain': 0,
-        'full_name': '',
-        'email': '',
-        'password': '',
-        'role': 1,
-        'divisions': [],
-        'permissions': [],
-        'notify_on_system_state': false,
-        'require_password_change': false
-    }
-});
-
 export const UserRole = {
     GUEST: 0,
     OBSERVER: 1,
@@ -405,6 +390,21 @@ export const UserDomain = {
     LOCAL: 0,
     LDAP: 1
 };
+
+export const User = Backbone.Model.extend({
+    defaults: {
+        'name': '',
+        'domain': UserDomain.LOCAL,
+        'full_name': '',
+        'email': '',
+        'password': '',
+        'role': UserRole.GUEST,
+        'divisions': [],
+        'permissions': [],
+        'notify_on_system_state': false,
+        'require_password_change': false
+    }
+});
 
 export const Users = Backbone.Collection.extend({
     model: User,
