@@ -89,9 +89,10 @@ HoneySens.addInitializer(function() {
                             HoneySens.data.lastUpdateTimestamp = data.timestamp;
                             // Update Layout
                             radio.request('init:layout');
-                            // Navigate to dashboard
-                            router.navigate('login');
-                            router.navigate('', {trigger: true});
+                            // Navigate to requested fragment, but navigate away first to trigger the proper route handler
+                            var fragment = window.location.hash.substring(1);
+                            router.navigate('login', {replace: true});
+                            router.navigate(fragment, {replace: true, trigger: true});
                             radio.request('counter:start');
                         }
                     });
