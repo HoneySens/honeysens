@@ -122,7 +122,7 @@ const EventsTimelineView = View.extend({
                     // Ignore clicks on empty ticks
                     if (elements.length === 0 && !tickHasData) return;
                     var model = view.model,
-                        isMonthView = model.get('month') !== null,
+                        isMonthView = model.get('month') > 0,
                         isClickOnBar = elements.length > 0,
                         indexToClassification = {0: 3, 1: 4, 2: 2},
                         indexToStatus = {3: 0, 4: 1, 5: 2, 6: 3},

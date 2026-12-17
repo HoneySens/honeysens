@@ -22,7 +22,9 @@ var DivisionDropdownView = CollectionView.extend({
     childView: DivisionDropdownItem,
     events: {
         'change': function() {
-            radio.request('dashboard:filter:division', this.$el.val());
+            radio.request('dashboard:timeline:update', {
+                division: this.$el.val()
+            });
         }
     }
 });
@@ -34,14 +36,20 @@ const Dashboard = View.extend({
     events: {
         'click button.yearDec': function(e) {
             e.preventDefault();
-            this.model.fetch({data: {year: parseInt(this.model.get('year')) - 1, month: this.model.get('month'), division: this.model.get('division')}});
+            radio.request('dashboard:timeline:update', {
+                year: parseInt(this.model.get('year')) - 1
+            });
         },
         'click button.yearInc': function(e) {
             e.preventDefault();
-            this.model.fetch({data: {year: parseInt(this.model.get('year')) + 1, month: this.model.get('month'), division: this.model.get('division')}});
+            radio.request('dashboard:timeline:update', {
+                year: parseInt(this.model.get('year')) + 1
+            });
         },
         'change select.monthFilter': function(e) {
-            this.model.fetch({data: {year: parseInt(this.model.get('year')), month: $(e.target).val(), division: this.model.get('division')}});
+            radio.request('dashboard:timeline:update', {
+                month: $(e.target).val()
+            });
         }
     },
     regions: {
@@ -51,11 +59,9 @@ const Dashboard = View.extend({
     initialize: function() {
         var view = this;
         view.model.fetch();
-        radio.reply('dashboard:filter:division', function(id) {
-            view.model.fetch({data: {year: parseInt(view.model.get('year')), month: view.model.get('month'), division: id}});
-        });
         this.listenTo(radio, 'models:updated', function() {
-            view.model.fetch({data: {year: parseInt(view.model.get('year')), month: view.model.get('month'), division: this.model.get('division')}});
+            // Update dashboard on periodic global model updates
+            radio.request('dashboard:timeline:update', {});
         });
     },
     onRender: function() {
@@ -63,6 +69,8 @@ const Dashboard = View.extend({
             collection: HoneySens.data.models.divisions
         });
         divisionDropdownView.render();
+        this.$el.find('select.divisionFilter option[value="' + this.model.get('division') + '"]').prop('selected', true);
+        this.$el.find('select.monthFilter option[value="' + this.model.get('month') + '"]').prop('selected', true);
         this.$el.find('input.yearFilter').val(this.model.get('year'));
         this.getRegion('eventsTimeline').show(new EventsTimelineView({model: this.model}));
         this.getRegion('summary').show(new SummaryView({model: this.model}));

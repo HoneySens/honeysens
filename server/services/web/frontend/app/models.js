@@ -437,8 +437,8 @@ export const IncidentContacts = Backbone.Collection.extend({
 export const Stats = Backbone.Model.extend({
     defaults: {
         year: '',
-        month: null,
-        division: null,
+        month: 0,
+        division: 0,
         events_by_classification: [],
         events_by_status: [],
         events_total: 0,
@@ -460,7 +460,9 @@ export const Stats = Backbone.Model.extend({
         users: 0,
         divisions: 0
     },
-    url: 'api/stats',
+    url: function() {
+        return `api/stats/year/${this.get('year')}/month/${this.get('month')}/division/${this.get('division')}`;
+    },
     recalculate: function() {
         var sensorsTotal = HoneySens.data.models.sensors.length,
             sensorsOnline = HoneySens.data.models.sensors.filter((m) => m.get('last_status') === SensorStatusFlag.RUNNING || m.get('last_status') === SensorStatusFlag.UPDATING).length;

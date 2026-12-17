@@ -8,9 +8,6 @@ const Layout = View.extend({
     templateContext: {...i18n},
     regions: {
         content: { el: 'div.content' }
-    },
-    initialize: function() {
-        this.getRegion('content').concurrentTransition = true;
     }
 });
 

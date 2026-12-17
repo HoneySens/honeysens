@@ -131,8 +131,8 @@ class StatsService extends Service {
             'events_ignored' => $ignoredEvents,
             'events_archived' => $archivedEvents,
             'year' => $year,
-            'month' => $month,
-            'division' => $divisionID,
+            'month' => $month === null ? 0 : $month,
+            'division' => $divisionID === null ? 0 : $divisionID,
             'events_by_classification' => $eventsByClassificationTimeline,
             'events_by_status' => $eventsByStatusTimeline,
             'classification' => $classificationBreakdown

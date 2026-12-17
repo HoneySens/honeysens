@@ -9,16 +9,17 @@ use Respect\Validation\Validator as V;
 class Stats extends RESTResource {
 
     static function registerRoutes($api): void {
-        $api->get('', [Stats::class, 'getStats']);
+        $api->get('/year/{year:\d+}[/month/{month:\d+}[/division/{division:\d+}]]', [Stats::class, 'getStats']);
     }
 
-    public function getStats(Request $request, Response $response, StatsService $service): Response {
+    public function getStats(Request $request, Response $response, StatsService $service, int $year, ?int $month = null, ?int $division = null): Response {
         $this->assureAllowed('get');
-        $criteria = $request->getQueryParams();
-        $year = V::key('year', V::intVal()->between(1970, 2200))->validate($criteria) ? $criteria['year'] : null;
-        $month = V::key('month', V::intVal()->between(0, 12))->validate($criteria) ? $criteria['month'] : null;
-        $divisionID = V::key('division', V::intVal())->validate($criteria) ? $criteria['division'] : null;
-        $result = $service->getStats($this->getSessionUser(), $divisionID, $year, $month);
+        V::intVal()->between(1970, 2200)->check($year);
+        if($month === 0) $month = null;
+        if($division === 0) $division = null;
+        V::nullable(V::intVal()->between(1, 12))->check($month);
+        V::nullable(V::intVal())->check($division);
+        $result = $service->getStats($this->getSessionUser(), $division, $year, $month);
         $response->getBody()->write(json_encode($result));
         return $response;
     }

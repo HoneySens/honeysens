@@ -3,10 +3,10 @@
         <form class="form-inline filters">
             <div class="form-group">
                 <select class="divisionFilter form-control">
-                    <option value=""><%= t("allDivisions") %></option>
+                    <option value="0"><%= t("allDivisions") %></option>
                 </select>
                 <select class="monthFilter form-control">
-                    <option value=""><%= t("allMonths") %></option>
+                    <option value="0"><%= t("allMonths") %></option>
                     <option value="1"><%= t("january") %></option>
                     <option value="2"><%= t("february") %></option>
                     <option value="3"><%= t("march") %></option>
@@ -21,7 +21,7 @@
                     <option value="12"><%= t("december") %></option>
                 </select>
                 <button type="button" class="yearDec btn btn-default">&laquo;</button>
-                <input type="number" class="form-control yearFilter" style="width: 5em;" />
+                <input type="number" class="form-control yearFilter" style="width: 5em;" value="<%- year %>" />
                 <button type="button" class="yearInc btn btn-default">&raquo;</button>
 
             </div>
