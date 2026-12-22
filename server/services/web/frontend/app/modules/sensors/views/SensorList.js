@@ -2,7 +2,7 @@ import i18n from 'app/common/i18n';
 import { View } from 'backbone.marionette';
 import { radio } from 'app/radio';
 import HoneySens from 'app/app';
-import { SensorStatusFlag, ServiceStatusFlag } from 'app/models';
+import { EventStatus, SensorStatusFlag, ServiceStatusFlag } from 'app/models';
 import Backgrid from 'backgrid';
 import ModalSensorStatusListView from 'app/modules/sensors/views/ModalSensorStatusList';
 import SensorListTpl from 'app/modules/sensors/templates/SensorList.tpl';
@@ -96,8 +96,10 @@ const SensorList = View.extend({
                 render: function() {
                     var events = this.model.get('new_events');
                     // td classification (for color indication)
-                    if(events > 0) this.$el.addClass('warning');
-                    this.$el.html(events);
+                    var content = events;
+                    if(events > 0)
+                        content = `<a href="/#events/live/sensor/${this.model.id}/status/${EventStatus.UNEDITED}">${events}</a>`;
+                    this.$el.html(content);
                     return this;
                 }
             }),
@@ -105,7 +107,7 @@ const SensorList = View.extend({
                 render: function () {
                     Backgrid.HeaderCell.prototype.render.apply(this);
                     // Add tooltip
-                    var $anchor = this.$el.find('a');
+                    var $anchor = this.$el.find('button');
                     $anchor.attr('data-toggle', 'tooltip');
                     $anchor.attr('title', i18n.t('sensors:sensorNewEvents'));
                     $anchor.tooltip();
