@@ -458,7 +458,8 @@ export const Stats = Backbone.Model.extend({
         services_online: 0,
         services_offline: 0,
         users: 0,
-        divisions: 0
+        divisions: 0,
+        triggered_sensors: []
     },
     url: function() {
         return `api/stats/year/${this.get('year')}/month/${this.get('month')}/division/${this.get('division')}`;

@@ -1,9 +1,11 @@
 import i18n from 'app/common/i18n';
+import { Collection } from 'backbone';
 import { View, CollectionView } from 'backbone.marionette';
 import { radio } from 'app/radio';
 import HoneySens from 'app/app';
 import EventsTimelineView from 'app/modules/dashboard/views/EventsTimeline';
 import SummaryView from 'app/modules/dashboard/views/Summary';
+import TriggeredSensorsListView from 'app/modules/dashboard/views/TriggeredSensorsList';
 import DashboardTpl from 'app/modules/dashboard/templates/Dashboard.tpl';
 import $ from 'jquery';
 import _ from 'underscore';
@@ -54,14 +56,21 @@ const Dashboard = View.extend({
     },
     regions: {
         eventsTimeline: 'div.eventsTimeline',
-        summary: 'div.summary'
+        summary: 'div.summary',
+        triggeredSensors: 'div.triggeredSensors'
     },
     initialize: function() {
         var view = this;
+        this.triggeredSensorsCollection = new Collection();
         view.model.fetch();
         this.listenTo(radio, 'models:updated', function() {
             // Update dashboard on periodic global model updates
             radio.request('dashboard:timeline:update', {});
+        });
+        this.listenTo(this.model, 'sync', function() {
+            // Update triggered sensors collections on periodic global model updates
+            this.triggeredSensorsCollection.reset(this.model.get('triggered_sensors'));
+
         });
     },
     onRender: function() {
@@ -74,6 +83,7 @@ const Dashboard = View.extend({
         this.$el.find('input.yearFilter').val(this.model.get('year'));
         this.getRegion('eventsTimeline').show(new EventsTimelineView({model: this.model}));
         this.getRegion('summary').show(new SummaryView({model: this.model}));
+        this.getRegion('triggeredSensors').show(new TriggeredSensorsListView({collection: this.triggeredSensorsCollection}));
         this.listenTo(this.model, 'change', function() {
             this.$el.find('input.yearFilter').val(this.model.get('year'));
         });

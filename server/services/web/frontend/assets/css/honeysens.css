@@ -231,6 +231,15 @@ div.loadingInline {position: relative; width: 25px; height: 1.3em}
 
 div.main table tr td {-moz-transition: 1s; -webkit-transition: 1s; -ms-transition: 1s; transition: 1s}
 
+.dashboardUneditedEvents {color: #f59393}
+.dashboardBusyEvents {color: #ffcb8c}
+.dashboardResolvedEvents {color: #b1e7b9}
+.dashboardIgnoredEvents {color: #d9edf7}
+th.dashboardUneditedEvents > span {padding-right: 0}
+th.dashboardBusyEvents > span {padding-right: 0}
+th.dashboardResolvedEvents > span {padding-right: 0}
+th.dashboardIgnoredEvents > span {padding-right: 0}
+
 /* Status indicators */
 span.statusOnline {color: #468847; font-weight: bold}
 span.statusWarning {color: #d9831f; font-weight: bold}

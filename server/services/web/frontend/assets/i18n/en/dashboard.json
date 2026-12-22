@@ -1,7 +1,6 @@
 {
   "header": "Dashboard",
-  "classificationHeader": "Event Classification",
-  "summaryHeader": "System Overview",
+  "summaryHeader": "System overview",
   "summaryLive": "Live",
   "summaryArchived": "Archived",
   "summaryInfrastructure": "Infrastructure",
@@ -11,5 +10,8 @@
   "summaryOffline": "offline",
   "summaryActive": "active",
   "summaryInactive": "inactive",
-  "timelineHeader": "Event timeline"
+  "timelineHeader": "Event timeline",
+  "triggeredSensorsHeader": "Sensors with unacknowledged events",
+  "triggeredSensorsEmpty": "No new events registered on any sensor.",
+  "triggeredSensorsTotalEvents": "# of Events"
 }

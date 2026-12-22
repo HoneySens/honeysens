@@ -57,33 +57,48 @@ class StatsService extends Service {
     public function getStats(User $user, ?int $divisionID = null, ?int $year = null, ?int $month = null): array {
         // Default to current year
         $year = $year ?? date('Y');
+        // We use '0' to represent all months of the selected year
+        $literalMonth = $month === null ? 0 : $month;
 
         // Event timelines
         $eventsByClassificationTimeline = $this->getTimeline($user, 'classification', $divisionID, $year, $month);
         $eventsByStatusTimeline = $this->getTimeline($user, 'status', $divisionID, $year, $month);
 
-        // Classification breakdown
-        $classificationQB = $this->em->createQueryBuilder();
-        $classificationQB->select(array('COUNT(e) AS events', 'e.classification as classification'))
+        // List of sensors with new events
+        $triggeredSensorsQB = $this->em->createQueryBuilder();
+        $triggeredSensorsQB->select(array(
+            "{$year} as year",
+            "{$literalMonth} as month",
+            's.id as sensor_id',
+            's.name as sensor_name',
+            'd.id as division_id',
+            'd.name as division_name',
+            'COUNT(e) AS events',
+            'SUM(CASE WHEN e.status = 0 THEN 1 ELSE 0 END) AS events_unedited',
+            'SUM(CASE WHEN e.status = 1 THEN 1 ELSE 0 END) AS events_busy',
+            'SUM(CASE WHEN e.status = 2 THEN 1 ELSE 0 END) AS events_resolved',
+            'SUM(CASE WHEN e.status = 3 THEN 1 ELSE 0 END) AS events_ignored',))
             ->from('HoneySens\app\models\entities\Event', 'e')
             ->join('e.sensor', 's')
             ->join('s.division', 'd')
-            ->groupBy('classification')
-            ->andWhere($classificationQB->expr()->eq('YEAR(e.timestamp)', ':year'))
+            ->groupBy('e.sensor')
+            ->orderBy('events', 'desc')
+            ->having('events_unedited > 0')
+            ->andWhere($triggeredSensorsQB->expr()->eq('YEAR(e.timestamp)', ':year'))
             ->setParameter('year', $year);
         if ($month !== null) {
-            $classificationQB->andWhere($classificationQB->expr()->eq('MONTH(e.timestamp)', ':month'))
+            $triggeredSensorsQB->andWhere($triggeredSensorsQB->expr()->eq('MONTH(e.timestamp)', ':month'))
                 ->setParameter('month', $month);
         }
         if($user->role !== UserRole::ADMIN) {
-            $classificationQB->andWhere(':userid MEMBER OF d.users')
+            $triggeredSensorsQB->andWhere(':userid MEMBER OF d.users')
                 ->setParameter('userid', $user->getId());
         }
         if ($divisionID !== null) {
-            $classificationQB->andWhere($classificationQB->expr()->eq('d.id', ':division'))
+            $triggeredSensorsQB->andWhere($triggeredSensorsQB->expr()->eq('d.id', ':division'))
                 ->setParameter('division', $divisionID);
         }
-        $classificationBreakdown = $classificationQB->getQuery()->getResult();
+        $triggeredSensorsList = $triggeredSensorsQB->getQuery()->getResult();
 
         // Event stats
         $eventsByStatusQB = $this->em->createQueryBuilder()
@@ -131,11 +146,11 @@ class StatsService extends Service {
             'events_ignored' => $ignoredEvents,
             'events_archived' => $archivedEvents,
             'year' => $year,
-            'month' => $month === null ? 0 : $month,
+            'month' => $literalMonth,
             'division' => $divisionID === null ? 0 : $divisionID,
             'events_by_classification' => $eventsByClassificationTimeline,
             'events_by_status' => $eventsByStatusTimeline,
-            'classification' => $classificationBreakdown
+            'triggered_sensors' => $triggeredSensorsList
         );
     }
 }

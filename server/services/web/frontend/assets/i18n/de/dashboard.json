@@ -1,6 +1,5 @@
 {
   "header": "Übersicht",
-  "classificationHeader": "Ereignis-Klassifikation",
   "summaryHeader": "System-Übersicht",
   "summaryLive": "Live",
   "summaryArchived": "Archiviert",
@@ -11,5 +10,8 @@
   "summaryOffline": "offline",
   "summaryActive": "aktiv",
   "summaryInactive": "inaktiv",
-  "timelineHeader": "Ereignisse im Zeitraum"
+  "timelineHeader": "Ereignisse im Zeitraum",
+  "triggeredSensorsHeader": "Sensoren mit unbestätigten Ereignissen",
+  "triggeredSensorsEmpty": "Keine neuen Ereignisse auf Sensoren erfasst.",
+  "triggeredSensorsTotalEvents": "# Ereignisse"
 }
