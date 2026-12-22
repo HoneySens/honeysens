@@ -12,19 +12,19 @@
                 <tbody>
                     <tr>
                         <td><%= t("dashboard:summaryLive") %></td>
-                        <td class="text-right"><%- events_live %></td>
+                        <td class="text-right"><a href="/#events/live"><%- events_live %></a></td>
                     </tr>
                     <tr>
                         <td class="indent"><%= t("events:eventStatusUnedited") %> / <%= t("events:eventStatusBusy") %></td>
-                        <td class="text-right"><% if(events_unedited > 0) { %><strong><% } %><%- events_unedited %><% if(events_unedited > 0) { %></strong><% } %> / <%- events_busy %></td>
+                        <td class="text-right"><% if(events_unedited > 0) { %><strong><% } %><a href="/#events/live/status/<%- EventStatus.UNEDITED %>"><%- events_unedited %></a><% if(events_unedited > 0) { %></strong><% } %> / <a href="/#events/live/status/<%- EventStatus.BUSY %>"><%- events_busy %></a></td>
                     </tr>
                     <tr>
                         <td class="indent"><%= t("events:eventStatusResolved") %> / <%= t("events:eventStatusIgnored") %></td>
-                        <td class="text-right"><%- events_resolved %> / <%- events_ignored %></td>
+                        <td class="text-right"><a href="/#events/live/status/<%- EventStatus.RESOLVED %>"><%- events_resolved %></a> / <a href="/#events/live/status/<%- EventStatus.IGNORED %>"><%- events_ignored %></a></td>
                     </tr>
                     <tr>
                         <td><%= t("dashboard:summaryArchived") %></td>
-                        <td class="text-right"><%- events_archived %></td>
+                        <td class="text-right"><a href="/#events/archive"><%- events_archived %></a></td>
                     </tr>
                 </tbody>
             </table>
