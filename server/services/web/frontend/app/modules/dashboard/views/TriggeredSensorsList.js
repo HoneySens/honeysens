@@ -17,7 +17,10 @@ const TriggeredSensorsList = CollectionView.extend({
     className: 'panel panel-primary',
     childViewContainer: 'tbody',
     childView: TriggeredSensorsItemView,
-    emptyView: TriggeredSensorsEmptyView
+    emptyView: TriggeredSensorsEmptyView,
+    onRender: function() {
+        this.$el.find('th > span').tooltip();
+    }
 });
 
 export default TriggeredSensorsList;

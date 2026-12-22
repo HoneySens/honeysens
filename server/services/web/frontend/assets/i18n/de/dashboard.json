@@ -13,5 +13,9 @@
   "timelineHeader": "Ereignisse im Zeitraum",
   "triggeredSensorsHeader": "Sensoren mit unbestätigten Ereignissen",
   "triggeredSensorsEmpty": "Keine neuen Ereignisse auf Sensoren erfasst.",
-  "triggeredSensorsTotalEvents": "# Ereignisse"
+  "triggeredSensorsTotalEvents": "# Ereignisse",
+  "triggeredSensorsTooltipUnedited": "Neue Ereignisse",
+  "triggeredSensorsTooltipBusy": "Ereignisse in Bearbeitung",
+  "triggeredSensorsTooltipResolved": "Erledigte Ereignisse",
+  "triggeredSensorsTooltipIgnored": "Ignorierte Ereignisse"
 }

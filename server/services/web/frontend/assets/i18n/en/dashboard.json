@@ -13,5 +13,9 @@
   "timelineHeader": "Event timeline",
   "triggeredSensorsHeader": "Sensors with unacknowledged events",
   "triggeredSensorsEmpty": "No new events registered on any sensor.",
-  "triggeredSensorsTotalEvents": "# of Events"
+  "triggeredSensorsTotalEvents": "# of Events",
+  "triggeredSensorsTooltipUnedited": "New events",
+  "triggeredSensorsTooltipBusy": "Events in progress",
+  "triggeredSensorsTooltipResolved": "Resolved events",
+  "triggeredSensorsTooltipIgnored": "Ignored events"
 }
